@@ -1,18 +1,25 @@
 const { Client, GatewayIntentBits, REST, Routes, SlashCommandBuilder } = require('discord.js');
 const nodemailer = require('nodemailer');
+const express = require('express');
 require('dotenv').config();
 
 // ─── CONFIG ───────────────────────────────────────────────────────────────────
-const TOKEN          = process.env.DISCORD_TOKEN;
-const CLIENT_ID      = process.env.DISCORD_CLIENT_ID;
-const ROL_REQUERIDO  = process.env.ROL_NOMBRE || '🟡 Profesor';
-
+const TOKEN           = process.env.DISCORD_TOKEN;
+const CLIENT_ID       = process.env.DISCORD_CLIENT_ID;
+const ROL_REQUERIDO   = process.env.ROL_NOMBRE || '🟡 Profesor';
 const EMAIL_REMITENTE = process.env.EMAIL_HOTMAIL;
 const EMAIL_PASS      = process.env.EMAIL_PASSWORD;
 const NOMBRE_NEGOCIO  = process.env.NOMBRE_NEGOCIO || 'Tu Academia';
+const PORT            = process.env.PORT || 3000;
 // ──────────────────────────────────────────────────────────────────────────────
 
-// Transporte SMTP Outlook/Hotmail
+// ─── SERVIDOR HTTP (necesario para Render Web Service) ────────────────────────
+const app = express();
+app.get('/', (req, res) => res.send('Bot activo ✅'));
+app.listen(PORT, () => console.log(`🌐 Servidor HTTP escuchando en puerto ${PORT}`));
+// ──────────────────────────────────────────────────────────────────────────────
+
+// ─── TRANSPORTE SMTP HOTMAIL ──────────────────────────────────────────────────
 const transporter = nodemailer.createTransport({
   host: 'smtp-mail.outlook.com',
   port: 587,
@@ -205,7 +212,7 @@ client.on('interactionCreate', async (interaction) => {
   } catch (err) {
     console.error('❌ Error enviando email:', err);
     await interaction.editReply(
-      `❌ Error al enviar el email: \`${err.message}\`\n\nRevisa que la contraseña en \`.env\` sea correcta y que tengas SMTP activado en tu cuenta Hotmail.`
+      `❌ Error al enviar el email: \`${err.message}\``
     );
   }
 });
